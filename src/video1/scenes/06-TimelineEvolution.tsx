@@ -90,7 +90,9 @@ export default makeScene2D(function* (view) {
       />
     );
     
-    // Era label
+    // Era label positioned above icon with proper spacing (30px minimum)
+    // Icon center at markerY - 120, height 100, so top edge at markerY - 170
+    // Label at markerY - 170 - 30 = markerY - 200 (30px spacing + icon half-height)
     const eraLabel = view.add(
       <Txt
         text={era.label}
@@ -98,7 +100,7 @@ export default makeScene2D(function* (view) {
         fill={colors.textSecondary}
         fontFamily="Inter"
         x={markerX}
-        y={markerY - 180}
+        y={markerY - 230}
         opacity={opacity}
       />
     );

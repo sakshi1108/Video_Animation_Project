@@ -22,10 +22,10 @@ export default makeScene2D(function* (view) {
     {label: 'CONSUMPTION', y: dimensions.height * 0.85},
   ];
   
-  const layerLabels = layers.map((layer) => {
+  const layerLabelElements = layers.map((layer) => {
     const opacity = createSignal(0);
     
-    return view.add(
+    const label = view.add(
       <Txt
         text={layer.label}
         fontSize={14}
@@ -37,6 +37,8 @@ export default makeScene2D(function* (view) {
         opacity={opacity}
       />
     );
+    
+    return {label, opacity};
   });
   
   // Tools
@@ -61,43 +63,46 @@ export default makeScene2D(function* (view) {
     const opacity = createSignal(0);
     const scale = createSignal(0.5);
     
+    const toolX = dimensions.width * tool.x - dimensions.centerX;
+    const toolY = dimensions.height * tool.y - dimensions.centerY;
+    
     const toolRect = view.add(
       <Rect
         width={120}
         height={60}
         fill={tool.color}
-        x={dimensions.width * tool.x - dimensions.centerX}
-        y={dimensions.height * tool.y - dimensions.centerY}
+        x={toolX}
+        y={toolY}
         opacity={opacity}
         scale={scale}
         radius={8}
       />
     );
     
+    // Label centered inside rectangle (text inside container is acceptable per design rules)
     const toolLabel = view.add(
       <Txt
         text={tool.name}
-        fontSize={12}
+        fontSize={11}
         fill={colors.textPrimary}
         fontFamily="Inter"
         fontWeight={600}
-        x={dimensions.width * tool.x - dimensions.centerX}
-        y={dimensions.height * tool.y - dimensions.centerY}
+        x={toolX}
+        y={toolY}
         opacity={opacity}
+        textAlign="center"
       />
     );
     
-    return {opacity, scale, toolRect, toolLabel};
+    return {opacity, scale, toolRect, toolLabel, x: toolX, y: toolY};
   });
   
   // Animate layer labels
-  yield* all(
-    ...layerLabels.map((label, i) => {
-      const opacity = createSignal(0);
-      label.opacity = opacity;
-      return waitFor(i * 0.1).then(opacity(1, 0.3, easing.enter));
-    })
-  );
+  for (let i = 0; i < layerLabelElements.length; i++) {
+    const element = layerLabelElements[i];
+    yield* waitFor(i * 0.1);
+    yield* element.opacity(1, 0.3, easing.enter);
+  }
   
   yield* waitFor(0.3);
   
@@ -109,6 +114,60 @@ export default makeScene2D(function* (view) {
       element.opacity(1, 0.4, easing.enter),
       element.scale(1, 0.4, easing.overshoot),
     );
+  }
+  
+  yield* waitFor(0.5);
+  
+  // Add connecting lines to show data flow
+  const connections = [
+    // Sources to Ingestion
+    {from: 0, to: 4}, // Salesforce to Fivetran
+    {from: 1, to: 4}, // Stripe to Fivetran
+    {from: 2, to: 4}, // GA to Fivetran
+    {from: 3, to: 4}, // MySQL to Fivetran
+    // Ingestion to Storage
+    {from: 4, to: 5}, // Fivetran to S3
+    {from: 4, to: 6}, // Fivetran to Snowflake
+    // Storage to Transform
+    {from: 5, to: 7}, // S3 to dbt
+    {from: 6, to: 7}, // Snowflake to dbt
+    // Transform to Consumption
+    {from: 7, to: 8}, // dbt to Tableau
+  ];
+  
+  const connectionLines = connections.map((conn) => {
+    const fromTool = toolElements[conn.from];
+    const toTool = toolElements[conn.to];
+    const lineOpacity = createSignal(0);
+    
+    // Calculate line start/end points (bottom of source, top of destination)
+    const startY = fromTool.y + 30; // Bottom of source rectangle (height 60 / 2)
+    const endY = toTool.y - 30; // Top of destination rectangle
+    const midY = (startY + endY) / 2;
+    
+    const line = view.add(
+      <Line
+        points={[
+          {x: fromTool.x, y: startY},
+          {x: fromTool.x, y: midY}, // Vertical segment
+          {x: toTool.x, y: midY}, // Horizontal segment
+          {x: toTool.x, y: endY}, // Vertical segment to destination
+        ]}
+        stroke={colors.textSecondary}
+        lineWidth={2}
+        opacity={lineOpacity}
+        endArrow
+        arrowSize={8}
+      />
+    );
+    
+    return {line, opacity: lineOpacity};
+  });
+  
+  // Animate connection lines appearing
+  for (const conn of connectionLines) {
+    yield* waitFor(0.1);
+    yield* conn.opacity(0.6, 0.3, easing.enter);
   }
   
   // Hold

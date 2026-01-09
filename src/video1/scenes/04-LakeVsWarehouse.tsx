@@ -27,6 +27,7 @@ export default makeScene2D(function* (view) {
   );
   
   // Left side - Data Lake
+  // Label positioned in title safe zone (96px minimum from top)
   const lakeLabel = view.add(
     <Txt
       text="DATA LAKE"
@@ -35,7 +36,7 @@ export default makeScene2D(function* (view) {
       fontFamily="Inter"
       fontWeight={700}
       x={-dimensions.width / 4}
-      y={-dimensions.height / 2 + 50}
+      y={-dimensions.height / 2 + 120}
       opacity={0}
     />
   );
@@ -54,6 +55,7 @@ export default makeScene2D(function* (view) {
   );
   
   // Right side - Data Warehouse
+  // Label positioned in title safe zone (96px minimum from top)
   const warehouseLabel = view.add(
     <Txt
       text="DATA WAREHOUSE"
@@ -62,7 +64,7 @@ export default makeScene2D(function* (view) {
       fontFamily="Inter"
       fontWeight={700}
       x={dimensions.width / 4}
-      y={-dimensions.height / 2 + 50}
+      y={-dimensions.height / 2 + 120}
       opacity={0}
     />
   );

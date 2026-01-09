@@ -76,7 +76,9 @@ export default makeScene2D(function* (view) {
       />
     );
     
-    // Labels
+    // Labels positioned above track with proper spacing (30px minimum)
+    // Track center at y, height 8, so top edge at y-4
+    // Label at y - 4 - 30 = y - 34 (30px spacing + track half-height)
     const leftLabel = view.add(
       <Txt
         text={slider.leftLabel}
@@ -85,7 +87,7 @@ export default makeScene2D(function* (view) {
         fontFamily="Inter"
         fontWeight={600}
         x={-trackWidth / 2 - 20}
-        y={y - 20}
+        y={y - 35}
         opacity={opacity}
       />
     );
@@ -98,7 +100,7 @@ export default makeScene2D(function* (view) {
         fontFamily="Inter"
         fontWeight={600}
         x={trackWidth / 2 + 20}
-        y={y - 20}
+        y={y - 35}
         opacity={opacity}
       />
     );

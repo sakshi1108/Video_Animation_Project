@@ -41,6 +41,9 @@ export default makeScene2D(function* (view) {
       />
     );
     
+    // Label positioned below icon with proper spacing (30px minimum)
+    // Icon center at y=0, height=80, so bottom edge at y=40
+    // Label at y=40 + 30px spacing = y=70
     const label = view.add(
       <Txt
         text={source.label}
@@ -48,7 +51,7 @@ export default makeScene2D(function* (view) {
         fill={colors.textSecondary}
         fontFamily="Inter"
         x={source.x - dimensions.centerX}
-        y={60}
+        y={70}
         opacity={opacity}
       />
     );
