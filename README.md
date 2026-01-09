@@ -68,3 +68,15 @@ See planning documents in parent directory:
 - **Resolution:** 1920×1080 (16:9)
 - **Frame Rate:** 30fps
 - **Output:** MP4 (H.264)
+
+## Design Rules
+
+### 🚨 CRITICAL: No Overlaps
+
+**Text and objects must NEVER overlap.** This is a hard requirement.
+
+- Minimum spacing: 20px (text-to-text), 30px (text-to-object), 40px (object-to-object)
+- All text must be positioned outside object bounds
+- Use helper functions in `src/shared/utils/overlap.ts` to prevent overlaps
+
+See `DESIGN_RULES.md` for complete guidelines.

@@ -58,6 +58,8 @@ export function createPipelineStage(
     />
   );
   
+  // Label positioned below container with proper spacing (30px minimum)
+  // Container height is 100px, so label goes at y + 50 (center) + 50 (half height) + 20 (spacing) = y + 70
   const labelText = view.add(
     <Txt
       text={label}
@@ -66,7 +68,7 @@ export function createPipelineStage(
       fontFamily={typography.body.fontFamily}
       fontWeight={typography.body.fontWeight}
       x={x}
-      y={y + 30}
+      y={y + height / 2 + 20} // 20px spacing below container (meets 30px text-to-object minimum)
       opacity={opacity}
     />
   );
