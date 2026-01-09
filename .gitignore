@@ -1,0 +1,8 @@
+node_modules/
+dist/
+output/
+.vscode/
+*.log
+.DS_Store
+*.mp4
+*.webm
